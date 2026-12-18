@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1040" viewBox="0 0 1600 1040">
+<title>摄像头布置模拟工具：原创静态需求示意</title>
+<desc>建议的编辑器布局和客户输出效果。此图为产品需求示意，不是可运行应用或竞品截图。所有覆盖均为平面示意，未计算遮挡。</desc>
+<defs>
+  <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M 24 0 L 0 0 0 24" fill="none" stroke="#e6ebf0" stroke-width=".7"/></pattern>
+  <g id="camera"><circle r="14" fill="white" stroke="currentColor" stroke-width="2"/><path d="M-7-5H3V5H-7Z M3-3L9-6V6L3 3Z" fill="currentColor"/></g>
+  <g id="check"><rect width="14" height="14" rx="3" fill="#2563eb"/><path d="M3 7L6 10L11 4" stroke="white" stroke-width="1.5" fill="none"/></g>
+</defs>
+<g font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" fill="#172b43">
+<rect width="1600" height="1040" fill="#edf2f7"/>
+<rect width="1600" height="112" fill="#10263d"/>
+<text x="36" y="43" font-size="25" font-weight="bold" fill="white">摄像头布置模拟工具</text>
+<text x="36" y="78" font-size="15" fill="#b8c9db">二维布点 / 视场示意 / 矢量出图</text>
+<rect x="1220" y="29" width="344" height="44" rx="22" fill="#25425f"/>
+<text x="1392" y="57" text-anchor="middle" font-size="14" fill="#d5e7f8">原创需求示意 · 非运行界面</text>
+
+<rect x="24" y="132" width="1552" height="634" rx="12" fill="white" stroke="#d8e1eb"/>
+<path d="M24 194H1576 M246 194V728 M1242 194V728 M24 728H1576" stroke="#d8e1eb" fill="none"/>
+<text x="44" y="169" font-size="18" font-weight="bold">仓库一层 · 布点方案 V1</text>
+<text x="400" y="168" font-size="13" fill="#64748b">已保存到本机</text>
+<text x="785" y="168" font-size="14">撤销　 重做　　适合窗口</text>
+<rect x="1100" y="146" width="110" height="34" rx="6" fill="#edf3fa"/>
+<text x="1155" y="168" text-anchor="middle" font-size="14">保存工程</text>
+<rect x="1228" y="146" width="110" height="34" rx="6" fill="#2563eb"/>
+<text x="1283" y="168" text-anchor="middle" font-size="14" fill="white">导出方案</text>
+<text x="44" y="226" font-size="14" font-weight="bold" fill="#2563eb">设备库</text>
+<text x="116" y="226" font-size="14" fill="#64748b">点位</text>
+<text x="178" y="226" font-size="14" fill="#64748b">图层</text>
+<rect x="40" y="246" width="188" height="48" rx="6" fill="#edf4ff" stroke="#b4cdfa"/>
+<use href="#camera" transform="translate(67 270)" color="#2563eb"/><text x="94" y="276" font-size="14">枪式摄像头</text>
+<rect x="40" y="304" width="188" height="48" rx="6" fill="#f7f9fc"/>
+<use href="#camera" transform="translate(67 328)" color="#64748b"/><text x="94" y="334" font-size="14">半球摄像头</text>
+<rect x="40" y="362" width="188" height="48" rx="6" fill="#f7f9fc"/>
+<use href="#camera" transform="translate(67 386)" color="#64748b"/><text x="94" y="392" font-size="14">自定义图标</text>
+<text x="44" y="448" font-size="14" font-weight="bold">图层控制</text>
+<g font-size="13">
+<use href="#check" x="44" y="468"/><text x="68" y="480">底图</text><text x="174" y="480" fill="#64748b">已锁定</text>
+<use href="#check" x="44" y="504"/><text x="68" y="516">视场</text>
+<use href="#check" x="44" y="540"/><text x="68" y="552">摄像头图标</text>
+<use href="#check" x="44" y="576"/><text x="68" y="588">编号 / 文字</text>
+<use href="#check" x="44" y="612"/><text x="68" y="624">标注 / 图例</text>
+</g>
+<text x="44" y="685" font-size="12" fill="#64748b">可见性、锁定、导出分别设置</text>
+
+<rect x="247" y="195" width="994" height="532" fill="#f6f8fb"/>
+<rect x="247" y="195" width="994" height="532" fill="url(#grid)"/>
+<rect x="298" y="242" width="886" height="424" fill="white"/>
+<path d="M310 254H1172V654H310Z M724 254V390 M724 454V654 M310 510H488 M550 510H724" fill="none" stroke="#a2afbc" stroke-width="6"/>
+<g stroke="#d4dce4" fill="#f0f3f7"><rect x="800" y="310" width="72" height="180"/><rect x="912" y="310" width="72" height="180"/><rect x="1024" y="310" width="72" height="180"/><rect x="369" y="300" width="105" height="54"/><rect x="516" y="300" width="105" height="54"/></g>
+<g font-size="16" fill="#7d8d9e"><text x="486" y="410">作业区</text><text x="908" y="560">仓储区</text><text x="434" y="601">出入口</text></g>
+
+<g id="fov" fill="#3b82f6" fill-opacity=".18" stroke="#3b82f6" stroke-opacity=".55" stroke-width="1.5">
+<path d="M330 275L624 304A296 296 0 0 1 409 561Z"/>
+<path d="M1146 278L1096 586A312 312 0 0 1 844 355Z"/>
+<path d="M690 626L452 559A247 247 0 0 1 633 386Z"/>
+</g>
+<g color="#2563eb">
+<use href="#camera" transform="translate(330 275) rotate(40)"/>
+<use href="#camera" transform="translate(1146 278) rotate(135)"/>
+<use href="#camera" transform="translate(690 626) rotate(220)"/>
+</g>
+<g font-size="14" font-weight="bold" fill="#1d4ed8"><text x="348" y="266">C01</text><text x="1090" y="263">C02</text><text x="711" y="638">C03</text></g>
+<circle cx="330" cy="275" r="21" fill="none" stroke="#2563eb" stroke-width="2"/>
+<path d="M330 275L491 405" stroke="#2563eb" stroke-dasharray="5 4"/>
+<circle cx="491" cy="405" r="7" fill="white" stroke="#2563eb" stroke-width="2"/>
+<circle cx="409" cy="561" r="5" fill="white" stroke="#2563eb" stroke-width="2"/>
+<rect x="459" y="430" width="150" height="30" rx="5" fill="white" stroke="#bed1ee"/>
+<text x="534" y="450" text-anchor="middle" font-size="12" fill="#2563eb">拖动控制柄调整朝向</text>
+<rect x="851" y="609" width="306" height="29" rx="4" fill="#fff8e7"/>
+<text x="1004" y="629" text-anchor="middle" font-size="12" fill="#876117">平面覆盖示意 · 未计算墙体遮挡</text>
+<path d="M325 691H445 M325 686V696 M385 686V696 M445 686V696" stroke="#52677e" stroke-width="2"/>
+<text x="326" y="714" font-size="11" fill="#64748b">0　　　　　5　　　　　10 m</text>
+<text x="945" y="709" font-size="12" fill="#64748b">示例底图 · 非真实客户图纸</text>
+
+<text x="1264" y="227" font-size="16" font-weight="bold">C01 · 作业区监控</text>
+<text x="1264" y="257" font-size="12" fill="#64748b">视角来源</text>
+<rect x="1264" y="270" width="288" height="34" rx="5" fill="#edf4ff"/>
+<text x="1280" y="292" font-size="13" fill="#2563eb">手动输入 HFOV</text>
+<g font-size="13">
+<text x="1264" y="337" fill="#64748b">编号</text><text x="1420" y="337">C01</text>
+<text x="1264" y="377" fill="#64748b">水平视角</text><text x="1420" y="377">70°</text>
+<text x="1264" y="417" fill="#64748b">示意半径</text><text x="1420" y="417">20 m</text>
+<text x="1264" y="457" fill="#64748b">填充透明度</text><text x="1420" y="457">18%</text>
+<text x="1264" y="497" fill="#64748b">轮廓线</text><text x="1420" y="497">实线 / 蓝色</text>
+</g>
+<path d="M1264 522H1552" stroke="#e2e8f0"/>
+<text x="1264" y="554" font-size="13" font-weight="bold">当前为二维示意模式</text>
+<g font-size="12" fill="#64748b"><text x="1264" y="582">半径由用户指定，不代表辨认距离。</text><text x="1264" y="607">安装高度、俯仰与墙体未参与计算。</text><text x="1264" y="653">后续增强</text><text x="1264" y="678">PPM / DORI、手动画墙、覆盖检查</text></g>
+<text x="44" y="752" font-size="12" fill="#64748b">已标定　|　平面示意　|　3 台摄像头</text>
+<text x="1060" y="752" font-size="12" fill="#64748b">滚轮缩放　空格拖动画布　Esc 退出工具</text>
+
+<text x="28" y="809" font-size="19" font-weight="bold">同一份工程，输出三种用途</text>
+<g>
+<rect x="24" y="831" width="493" height="162" rx="10" fill="white" stroke="#d8e1eb"/>
+<rect x="541" y="831" width="493" height="162" rx="10" fill="white" stroke="#d8e1eb"/>
+<rect x="1058" y="831" width="518" height="162" rx="10" fill="white" stroke="#d8e1eb"/>
+<text x="48" y="865" font-size="17" font-weight="bold">01　客户汇报 / PDF</text>
+<text x="565" y="865" font-size="17" font-weight="bold">02　画册与 PPT / SVG</text>
+<text x="1082" y="865" font-size="17" font-weight="bold">03　继续修改 / 工程包</text>
+<g font-size="14" fill="#52677e"><text x="48" y="900">布点图 + 图例 + 摄像头明细</text><text x="48" y="926">保留新增图形的矢量边缘，便于打印</text><text x="48" y="958">不承诺恢复成原生摄像头对象</text>
+<text x="565" y="900">隐藏底图，导出彩色或黑白线稿</text><text x="565" y="926">图标、覆盖和标签分组，可在矢量软件编辑</text><text x="565" y="958">用于版式加工，不承诺参数回写</text>
+<text x="1082" y="900">底图 + 点位 + 参数 + 图层 + 样式</text><text x="1082" y="926">在本工具重新打开，保留完整编辑能力</text><text x="1082" y="958">自包含资源，不依赖原电脑路径</text></g>
+</g>
+<text x="28" y="1021" font-size="12" fill="#64748b">需求评审稿 v0.1 · 2026-12-15 · 此图用于讨论界面和视觉效果；尺寸、点位和参数为示例，最终以实现及验收为准。</text>
+</g>
+</svg>

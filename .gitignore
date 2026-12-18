@@ -1,0 +1,29 @@
+# Dependencies, builds and test output
+/node_modules/
+/dist/
+/release/
+/test-results/
+/playwright-report/
+*.tsbuildinfo
+
+# Local runtime and diagnostic files
+/.tmp/
+/.runtime/
+*.log
+
+# Generated resources and local product photos
+/public/fonts/
+/public/ocr/
+/public/cad/
+/public/pdf/
+/public/catalog/
+
+# Private configuration and project data
+.env
+.env.*
+!.env.example
+*.local
+*.cmoni
+*.pem
+*.p12
+*.pfx

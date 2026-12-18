@@ -1,0 +1,16 @@
+import {chromium} from '@playwright/test';
+import {mkdir,writeFile} from 'node:fs/promises';
+import {resolve} from 'node:path';
+await mkdir('.tmp',{recursive:true});process.env.TEMP=resolve('.tmp');process.env.TMP=resolve('.tmp');
+const browser=await chromium.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true,chromiumSandbox:true});
+const page=await browser.newPage({viewport:{width:1600,height:1000}}),errors=[],external=[];
+page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(!/^(http:\/\/127\.0\.0\.1:5180|blob:|data:)/.test(r.url()))external.push(r.url());});
+page.on('console',m=>{if(m.type()==='error')console.log('console:',m.text());});page.on('requestfailed',r=>console.log('request failed:',r.url(),r.failure()));
+await page.goto('http://127.0.0.1:5180');await page.waitForSelector('.plan-canvas');
+await page.locator('input[type=file]').first().setInputFiles('test-results/fixtures/example_2018.dwg');await page.getByRole('dialog',{name:'建立准确的图纸比例'}).waitFor({timeout:90000});
+const invalid=await page.locator('.plan-canvas path').evaluateAll(paths=>paths.filter(p=>/NaN|Infinity/.test(p.getAttribute('d')||'')).length);if(invalid)throw Error('Invalid DWG geometry');
+console.log('Production DWG import: passed, no invalid coordinates');await page.getByRole('button',{name:'关闭对话框'}).click();
+await page.locator('input[type=file]').first().setInputFiles('test-results/export.pdf');await page.getByRole('dialog',{name:'选择 PDF 图纸页'}).waitFor();await page.getByRole('button',{name:'导入此页'}).click();await page.waitForSelector('.busy-overlay',{state:'hidden',timeout:60000});console.log('PDF state:',await page.locator('.toast').allTextContents(),await page.locator('.modal-header').allTextContents());await page.screenshot({path:'test-results/production-pdf-import.png'});await page.getByRole('dialog',{name:'建立准确的图纸比例'}).waitFor({timeout:10000});console.log('Production PDF import: passed');await page.getByRole('button',{name:'关闭对话框'}).click();
+const image=await page.evaluate(()=>{const cv=document.createElement('canvas');cv.width=1200;cv.height=260;const ctx=cv.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,1200,260);ctx.fillStyle='black';ctx.font='72px Arial';ctx.fillText('FLOOR PLAN   SCALE 1:100',40,145);return cv.toDataURL();});
+await writeFile('test-results/fixtures/ratio.png',Buffer.from(image.split(',')[1],'base64'));await page.locator('input[type=file]').first().setInputFiles('test-results/fixtures/ratio.png');await page.getByRole('dialog',{name:'建立准确的图纸比例'}).waitFor();await page.getByRole('button',{name:'本地 OCR 识别'}).click();await page.waitForSelector('.busy-overlay',{state:'hidden',timeout:60000});await page.getByText(/识别到 1:100/).waitFor();console.log('Production local OCR: passed');
+await writeFile('test-results/production-import-report.json',JSON.stringify({dwg:true,pdf:true,ocr:true,errors,externalRequests:external},null,2));console.log('errors:',errors,'external requests:',external);await browser.close();if(errors.length||external.length)process.exit(1);

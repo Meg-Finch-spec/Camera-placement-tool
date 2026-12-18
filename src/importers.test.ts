@@ -1,0 +1,11 @@
+import {describe,it,expect} from 'vitest';
+import {normalizeCad,ratioCandidates,parseDxf} from './importers';
+describe('CAD and scale import',()=>{
+ it('preserves physical lengths after normalizing millimetre CAD geometry',()=>{const p=normalizeCad({header:{$INSUNITS:4},entities:[{type:'LINE',layer:'walls',vertices:[{x:0,y:0},{x:10000,y:0}]}]},'test.dxf');const s=p.candidates[0].value;expect(Math.abs(p.shapes[0].points[1].x-p.shapes[0].points[0].x)*s).toBe(10);});
+ it('applies block insertion rotation and scale',()=>{const p=normalizeCad({header:{$INSUNITS:6},entities:[{type:'INSERT',name:'b',position:{x:10,y:10},xScale:2,yScale:2,rotation:90,layer:'outer'}],blocks:{b:{entities:[{type:'LINE',layer:'0',vertices:[{x:0,y:0},{x:5,y:0}]}]}}},'blocks.dxf');const pts=p.shapes[0].points;expect(Math.abs(pts[1].y-pts[0].y)*p.candidates[0].value).toBeCloseTo(10);expect(p.shapes[0].layer).toBe('outer');});
+ it('does not invent units when CAD is unitless',()=>{const p=normalizeCad({entities:[{type:'LINE',vertices:[{x:0,y:0},{x:1,y:1}]}]},'unitless');expect(p.candidates).toEqual([]);});
+ it('never adopts an image ratio label as a physical scale',()=>{expect(ratioCandidates('比例 1:100')[0].value).toBe(0);expect(ratioCandidates('1:100',2)[0].value).toBeCloseTo(100*.0254/144);});
+ it('reports unsupported entities instead of silently claiming full import',()=>{const p=normalizeCad({entities:[{type:'LINE',vertices:[{x:0,y:0},{x:1,y:1}]},{type:'3DSOLID'}]},'partial');expect(p.warnings.join(' ')).toContain('3DSOLID');});
+ it('filters invalid repeated bulge vertices without emitting NaN coordinates',()=>{const p=normalizeCad({entities:[{type:'LWPOLYLINE',vertices:[{x:0,y:0,bulge:1},{x:0,y:0},{x:10,y:10}],shape:true}]},'repeated');expect(p.shapes.every(s=>s.points.every(q=>Number.isFinite(q.x)&&Number.isFinite(q.y)))).toBe(true);});
+ it('evaluates non-rational quadratic CAD splines',()=>{const p=normalizeCad({entities:[{type:'SPLINE',controlPoints:[{x:0,y:0},{x:5,y:10},{x:10,y:0}],knotValues:[0,0,0,1,1,1],degreeOfSplineCurve:2}]},'spline');expect(p.shapes[0].points.length).toBeGreaterThan(60);expect(p.shapes[0].points.every(q=>Number.isFinite(q.x)&&Number.isFinite(q.y))).toBe(true);});
+});

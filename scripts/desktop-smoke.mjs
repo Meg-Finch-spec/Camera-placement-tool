@@ -1,0 +1,15 @@
+import{_electron as electron}from'@playwright/test';import{mkdir,readFile,writeFile}from'node:fs/promises';import{resolve}from'node:path';
+await mkdir('.tmp/electron-test',{recursive:true});process.env.TEMP=resolve('.tmp');process.env.TMP=resolve('.tmp');
+const executablePath=resolve('release/视域-win32-x64/视域.exe');const application=await electron.launch({executablePath,args:['--user-data-dir='+resolve('.tmp/electron-test')],timeout:30000});
+try{
+ const page=await application.firstWindow();const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.waitForSelector('.plan-canvas',{timeout:30000});await page.locator('input[type=file]').nth(1).setInputFiles('test-results/v5-project.cmoni');await page.waitForSelector('.busy-overlay',{state:'hidden'});await page.waitForFunction(()=>!document.querySelector('.canvas-header')?.textContent?.includes('正在重算'));
+ if(!page.url().startsWith('planner://workspace/'))throw Error('Desktop did not use packaged local origin');
+ const files=await application.evaluate(async({session},output)=>{const fs=process.getBuiltinModule('fs'),path=process.getBuiltinModule('path');fs.mkdirSync(output,{recursive:true});session.defaultSession.on('will-download',(_event,item)=>{item.setSavePath(path.join(output,item.getFilename()));});return output;},resolve('test-results/desktop-exports'));
+ await page.getByRole('button',{name:'导出方案',exact:true}).click();await page.getByRole('button',{name:'生成并下载',exact:true}).waitFor();
+ await page.getByRole('button',{name:'生成并下载',exact:true}).click();await page.waitForSelector('.busy-overlay',{state:'hidden',timeout:60000});
+ await page.waitForTimeout(800);
+ const result=(await import('node:fs')).readdirSync(files);if(!result.some(f=>f.endsWith('.pdf')))throw Error('Desktop PDF export failed');
+ await page.getByRole('button',{name:'关闭对话框',exact:true}).click();await page.getByRole('button',{name:'型号',exact:true}).click();await page.getByLabel('选择产品型号').selectOption('R6');await page.getByRole('button',{name:'添加到项目型号库',exact:true}).click();await page.getByRole('img',{name:'产品图片预览',exact:true}).waitFor();
+ await page.getByRole('button',{name:'网络拓扑',exact:true}).click();await page.waitForSelector('.topology-node');const links=await page.locator('[data-link]').count();await page.locator('[data-link]').first().dispatchEvent('click');await page.keyboard.press('Control+c');await page.keyboard.press('Control+v');if(await page.locator('[data-link]').count()!==links+1)throw Error('Line clipboard failed');await page.keyboard.press('Delete');if(await page.locator('[data-link]').count()!==links)throw Error('Line keyboard delete failed');await page.getByRole('button',{name:'平面布置',exact:true}).click();await page.screenshot({path:'test-results/desktop-window.png'});
+ if(errors.length)throw Error(errors.join('\n'));console.log('Packaged desktop startup, local workers, project restore, PDF, presets and topology passed');await writeFile('test-results/desktop-report.json',JSON.stringify({passed:true,origin:page.url(),pdf:result,errors},null,2));
+}finally{await application.close();}

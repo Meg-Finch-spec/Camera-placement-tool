@@ -1,0 +1,23 @@
+import {describe,it,expect} from 'vitest';
+import {coverage,containsPoint,theoretical,coverageArea,curvePoints,cameraInvalid,wallError} from './geometry';
+import {emptyProject,makeCamera,type Wall} from './model';
+const c=()=>({...makeCamera({x:0,y:0},[]),direction:90,hfov:90,range:10,vfov:30,height:3,tilt:45});
+const wall=(a:{x:number;y:number},b:{x:number;y:number},extra:Partial<Wall>={}):Wall=>({id:'w',name:'墙',kind:'line',points:[a,b],active:true,thickness:0,base:0,top:null,...extra});
+describe('visibility engine',()=>{
+ it('limits visibility to both the FOV and horizontal distance',()=>{const m=coverage(c(),[],1,'planar');expect(containsPoint(m,{x:8,y:0})).toBe(true);expect(containsPoint(m,{x:-2,y:0})).toBe(false);expect(containsPoint(m,{x:2,y:4})).toBe(false);expect(containsPoint(m,{x:11,y:0})).toBe(false);});
+ it('matches the area of an unobstructed 90 degree sector',()=>expect(coverageArea(theoretical(c(),1,'planar'),1)).toBeCloseTo(Math.PI*100/4,0));
+ it('blocks everything behind an opaque wall',()=>{const m=coverage(c(),[wall({x:5,y:-5},{x:5,y:5})],1,'planar');expect(containsPoint(m,{x:4,y:0})).toBe(true);expect(containsPoint(m,{x:6,y:0})).toBe(false);});
+ it('preserves door openings and their projected edges',()=>{const m=coverage(c(),[wall({x:5,y:-5},{x:5,y:-.5}),wall({x:5,y:.5},{x:5,y:5})],1,'planar');expect(containsPoint(m,{x:8,y:.79})).toBe(true);expect(containsPoint(m,{x:8,y:.81})).toBe(false);expect(containsPoint(m,{x:8,y:-.79})).toBe(true);});
+ it('ignores disabled walls',()=>{const m=coverage(c(),[wall({x:5,y:-5},{x:5,y:5},{active:false})],1,'planar');expect(containsPoint(m,{x:8,y:0})).toBe(true);});
+ it('applies the mounting height, VFOV and tilt',()=>{const m=coverage(c(),[],1,'installed',0);expect(containsPoint(m,{x:1.70,y:0})).toBe(false);expect(containsPoint(m,{x:1.75,y:0})).toBe(true);expect(containsPoint(m,{x:5.17,y:0})).toBe(true);expect(containsPoint(m,{x:5.22,y:0})).toBe(false);});
+ it('allows seeing beyond a low wall, while blocking its nearer shadow',()=>{const camera={...c(),vfov:120,tilt:30,range:15};const low=wall({x:5,y:-5},{x:5,y:5},{top:1});const high={...low,top:2};expect(containsPoint(coverage(camera,[low],1,'installed'),{x:10,y:0})).toBe(true);expect(containsPoint(coverage(camera,[high],1,'installed'),{x:10,y:0})).toBe(false);expect(containsPoint(coverage(camera,[low],1,'installed'),{x:6,y:0})).toBe(false);});
+ it('takes wall thickness into account',()=>{const m=coverage(c(),[wall({x:5,y:-5},{x:5,y:5},{thickness:1})],1,'planar');expect(containsPoint(m,{x:4.4,y:0})).toBe(true);expect(containsPoint(m,{x:4.6,y:0})).toBe(false);});
+ it('rejects cameras on and inside obstacles',()=>{expect(cameraInvalid(c(),[wall({x:0,y:-2},{x:0,y:2})],1,'planar')).toBeTruthy();const box:Wall={...wall({x:-1,y:-1},{x:1,y:-1}),kind:'polygon',points:[{x:-1,y:-1},{x:1,y:-1},{x:1,y:1},{x:-1,y:1}]};expect(cameraInvalid(c(),[box],1,'planar')).toBeTruthy();});
+ it('keeps physical coverage invariant across drawing scales',()=>{const a=coverage(c(),[wall({x:5,y:-5},{x:5,y:5})],1,'planar');const b=coverage(c(),[wall({x:100,y:-100},{x:100,y:100})],.05,'planar');expect(coverageArea(a,1)).toBeCloseTo(coverageArea(b,.05),4);});
+ it('subdivides curves adaptively without losing endpoints',()=>{const pts=curvePoints([{x:0,y:0},{x:5,y:10},{x:10,y:0}],.01);expect(pts.length).toBeGreaterThan(20);expect(pts[0]).toEqual({x:0,y:0});expect(pts.at(-1)).toEqual({x:10,y:0});});
+ it('ignores walls entirely above the optical center in installed mode',()=>{const camera={...c(),vfov:120};const m=coverage(camera,[wall({x:5,y:-5},{x:5,y:5},{base:4,top:6})],1,'installed');expect(containsPoint(m,{x:8,y:0})).toBe(true);});
+ it('keeps overlapping shadows stable and does not double-subtract',()=>{const w=wall({x:5,y:-5},{x:5,y:5});const a=coverage(c(),[w],1,'planar'),b=coverage(c(),[w,{...w,id:'b'}],1,'planar');expect(coverageArea(a,1)).toBeCloseTo(coverageArea(b,1),6);});
+ it('matches analytic circular-obstacle tangent boundaries',()=>{const pts=Array.from({length:256},(_,i)=>({x:5+Math.cos(i*2*Math.PI/256),y:Math.sin(i*2*Math.PI/256)}));const obstacle:Wall={...wall(pts[0],pts[1]),kind:'polygon',points:pts};const m=coverage(c(),[obstacle],1,'planar');const tangent=8/Math.sqrt(24);expect(containsPoint(m,{x:8,y:tangent-.02})).toBe(false);expect(containsPoint(m,{x:8,y:tangent+.02})).toBe(true);});
+ it('retains overshoot in collinear Bezier control points',()=>{const pts=curvePoints([{x:0,y:0},{x:20,y:0},{x:10,y:0}],.001);expect(Math.max(...pts.map(p=>p.x))).toBeGreaterThan(13.3);});
+ it('detects self-intersecting obstacle outlines',()=>{const w:Wall={...wall({x:0,y:0},{x:2,y:2}),kind:'polygon',points:[{x:0,y:0},{x:2,y:2},{x:0,y:2},{x:2,y:0}]};expect(wallError(w)).toContain('自交');});
+});

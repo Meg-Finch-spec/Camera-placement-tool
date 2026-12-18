@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {mkdir,readFile,writeFile,readdir} from 'node:fs/promises';
+import {resolve} from 'node:path';
+const require=createRequire(import.meta.url),{atomicWrite}=require('../desktop/project-files.cjs');
+const root=resolve('.tmp/native-files-'+Date.now());await mkdir(root,{recursive:true});
+const target=resolve(root,'中文方案.cmoni');await atomicWrite(target,Buffer.from('first'));await atomicWrite(target,Buffer.from('second'));assert.equal(await readFile(target,'utf8'),'second');
+await Promise.all(Array.from({length:4},(_,i)=>atomicWrite(target,Buffer.alloc(10000,String(i)))));const bytes=await readFile(target);assert.equal(bytes.length,10000);assert.ok(bytes.every(n=>n===bytes[0]));assert.deepEqual((await readdir(root)).filter(n=>n.endsWith('.tmp')),[]);
+const directory=resolve(root,'protected.cmoni');await mkdir(directory);await writeFile(resolve(directory,'original.txt'),'keep');await assert.rejects(atomicWrite(directory,Buffer.from('replacement')));assert.equal(await readFile(resolve(directory,'original.txt'),'utf8'),'keep');assert.deepEqual((await readdir(root)).filter(n=>n.endsWith('.tmp')),[]);
+console.log('Atomic project replacement, concurrent writes, failed replacement preservation and Chinese paths passed');

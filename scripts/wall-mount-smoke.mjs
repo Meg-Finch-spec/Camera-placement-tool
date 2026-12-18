@@ -1,0 +1,32 @@
+import assert from 'node:assert/strict';
+import {_electron as electron} from '@playwright/test';
+import {mkdir,readFile,writeFile} from 'node:fs/promises';
+import {resolve} from 'node:path';
+import {strToU8,strFromU8,zipSync,unzipSync} from 'fflate';
+const out=resolve('test-results/wall-mount'),profile=resolve('.tmp/wall-mount-'+Date.now());
+await mkdir(out,{recursive:true});await mkdir(profile,{recursive:true});process.env.TEMP=resolve('.tmp');process.env.TMP=resolve('.tmp');
+const camera={id:'legacy',x:760,y:500,name:'旧版墙端点',number:'C01',type:'bullet',color:'#12a683',direction:90,hfov:80,vfov:50,range:20,height:3,tilt:30,opacity:.2,lensMode:'manual',focal:2.8,sensorWidth:5.6,sensorHeight:3.15,panRange:0,presets:[]};
+const line=(id,a,b,thickness=0)=>({id,name:id,kind:'line',points:[a,b],active:true,thickness,base:0,top:null});
+const p={schemaVersion:1,id:'wall-mount-fixture',name:'墙端点验收',client:'',revision:'V1.0',mode:'planar',scale:.1,scaleSource:'测试标定',targetHeight:0,updatedAt:new Date().toISOString(),plan:{name:'端点测试平面',width:1200,height:800,shapes:[],hiddenLayers:[],opacity:.65,candidates:[],warnings:[]},cameras:[camera],walls:[line('测试墙',{x:360,y:330},{x:800,y:330}),line('前方挡墙',{x:160,y:235},{x:560,y:235}),line('厚墙',{x:760,y:500},{x:1000,y:500},.6)],annotations:[],devices:[],routes:[],layers:{background:true,coverage:true,theoretical:false,reachable:true,walls:true,cameras:true,labels:true,annotations:true}};
+const fixture=resolve(out,'旧版端点工程.cmoni'),saved=resolve(out,'端点覆盖验证.cmoni');await writeFile(fixture,zipSync({'project.json':strToU8(JSON.stringify(p))}));
+const app=await electron.launch({executablePath:resolve('release/1.1.1/视域-win32-x64/视域.exe'),args:['--user-data-dir='+profile],timeout:30000});
+try{
+ await app.evaluate(({dialog},file)=>{dialog.showSaveDialog=async()=>({canceled:false,filePath:file});dialog.showOpenDialog=async()=>({canceled:false,filePaths:[file]});},saved);
+ const page=await app.firstWindow(),errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.waitForSelector('.plan-canvas');await page.locator('input[type=file]').nth(1).setInputFiles(fixture);await page.waitForSelector('[data-camera="legacy"]');await page.waitForSelector('.busy-overlay',{state:'hidden'});
+ const world=async(x,y)=>page.locator('.plan-canvas').evaluate((el,p)=>{const q=new DOMPoint(p.x,p.y).matrixTransform(el.getScreenCTM());return {x:q.x,y:q.y};},{x,y});
+ const click=async(x,y)=>{const q=await world(x,y);await page.mouse.click(q.x,q.y);};
+ const gun=async()=>{await page.getByRole('button',{name:'枪机',exact:true}).press('Enter');await page.waitForSelector('.plan-canvas.tool-bullet');};
+ const waitCoverage=id=>page.waitForFunction(id=>document.querySelector('[data-visible-coverage="'+id+'"]')?.getAttribute('d')?.startsWith('M'),id);
+ await gun();await click(360,330);await page.waitForSelector('[data-mount-pick]');assert.equal(await page.locator('[data-camera]').count(),1);await page.keyboard.press('Escape');await page.waitForSelector('[data-mount-pick]',{state:'hidden'});assert.equal(await page.locator('[data-camera]').count(),1);
+ await gun();await click(360,330);await page.waitForSelector('[data-mount-pick]');const hover=await world(360,190);await page.mouse.move(hover.x,hover.y);await page.locator('[data-mount-preview] polygon').waitFor();await page.screenshot({path:resolve(out,'选择观察侧.png')});
+ await click(360,190);await page.waitForSelector('[data-mount-pick]',{state:'hidden'});await page.waitForSelector('[data-camera]:not([data-camera="legacy"])');const id=await page.locator('[data-camera]:not([data-camera="legacy"])').getAttribute('data-camera');await waitCoverage(id);
+ const path=page.locator('[data-visible-coverage="'+id+'"]');const ys=(d)=>d.match(/-?[\d.]+/g).map(Number).filter((_,i)=>i%2===1);
+ const north=await path.getAttribute('d');assert.ok(Math.min(...ys(north))<245);assert.ok(Math.min(...ys(north))>=234.99);assert.ok(Math.max(...ys(north))<=330.01);
+ await page.getByRole('button',{name:'重选观察侧',exact:true}).click();await click(360,450);await page.waitForFunction(({id,north})=>{const d=document.querySelector('[data-visible-coverage="'+id+'"]')?.getAttribute('d');return !!d&&d!==north;},{id,north});assert.ok(Math.max(...ys(await path.getAttribute('d')))>400);
+ await click(760,500);await page.getByRole('button',{name:'选择观察侧',exact:true}).click();await click(760,400);await waitCoverage('legacy');
+ await page.getByRole('button',{name:'保存工程',exact:true}).click();await page.waitForFunction(()=>document.querySelector('.workflow-toolbar')?.textContent?.includes('端点覆盖验证.cmoni'));
+ const q=JSON.parse(strFromU8(unzipSync(new Uint8Array(await readFile(saved)))['project.json'])),c=q.cameras.find(e=>e.id===id),old=q.cameras.find(e=>e.id==='legacy');assert.deepEqual([c.x,c.y],[360,330]);assert.ok(Math.abs(c.mountBearing-180)<1);assert.deepEqual([old.x,old.y],[760,500]);assert.ok(old.mountBearing<1||old.mountBearing>359);
+ await page.getByRole('button',{name:'打开工程',exact:true}).click();await page.waitForSelector('.busy-overlay',{state:'hidden'});await waitCoverage('legacy');await waitCoverage(id);await page.screenshot({path:resolve(out,'墙端点覆盖.png')});
+ assert.deepEqual(errors,[]);console.log('Wall mount desktop smoke passed: select facing area, cancel, preserve anchor, clip by wall, reselect, legacy, save and reopen.');
+}finally{await app.evaluate(({app})=>app.exit(0)).catch(()=>{});await app.close().catch(()=>{});}

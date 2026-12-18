@@ -1,0 +1,42 @@
+{
+  "name": "camera-moni",
+  "private": true,
+  "version": "1.1.1",
+  "type": "module",
+  "scripts": {
+    "start": "node scripts/start.mjs",
+    "stop": "node scripts/stop.mjs",
+    "dev": "vite --host 127.0.0.1",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "test": "node scripts/test.mjs",
+    "prepare:assets": "node scripts/prepare-assets.mjs",
+    "desktop:build": "npm run build && node scripts/package-desktop.mjs"
+  },
+  "dependencies": {
+    "@mlightcad/libredwg-web": "^0.9.11",
+    "@tesseract.js-data/eng": "^1.0.0",
+    "dxf-parser": "^1.1.2",
+    "fflate": "^0.8.2",
+    "idb-keyval": "^6.2.2",
+    "jspdf": "^4.0.0",
+    "lucide-react": "^0.468.0",
+    "pdfjs-dist": "^6.2.108",
+    "polygon-clipping": "^0.15.7",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "svg2pdf.js": "^2.6.0",
+    "tesseract.js": "^7.0.0"
+  },
+  "devDependencies": {
+    "@electron/packager": "^20.3.1",
+    "@playwright/test": "^1.57.0",
+    "@types/react": "^19.2.7",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^5.1.2",
+    "electron": "^45.7.0",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.0",
+    "vitest": "^4.0.15"
+  }
+}
